@@ -5,11 +5,11 @@
     <meta charset="utf-8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Noto Sans';
-            font-size: 18px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 19px;
             width: 80%;
             margin-left: 10%;
         }
@@ -30,22 +30,69 @@
             margin-top: 8px;
             padding-left: 0;
         }
+
+        /* ---- Image header ---- */
+        .site-header {
+            /* same width as the text column */
+            height: 220px;
+            display: flex;
+            gap: 3px; /* thin black line between panels */
+            overflow: hidden;
+            background: #000;
+            margin-top: 20px;
+            margin-bottom: 24px;
+        }
+
+        /* each panel clips its own image, so zooming one doesn't spill into the next */
+        .site-header .panel {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .site-header .panel img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            float: none;
+            padding: 0;
+            /* zoom: 1 = none, raise for more; set per image via --zoom */
+            transform: scale(var(--zoom, 1));
+        }
+
+        @media (max-width: 700px) {
+            .site-header {
+                height: 150px;
+            }
+        }
     </style>
     <title>Shuzo Kato</title>
 </head>
 
-<body><img src="files/profile.jpeg" width=130px>
+<body>
+    <header class="site-header">
+        <div class="panel"><img src="files/spindle_zf.png" alt="" style="--zoom: 2"></div>
+        <div class="panel"><img src="files/spindle_polscope_small.png" alt="" style="--zoom: 1.4"></div>
+        <div class="panel"><img src="files/spindle_under_pressure.png" alt="" style="--zoom: 1"></div>
+        <div class="panel"><img src="files/mitotic_spindle_acrilic.jpeg" alt="" style="--zoom: 1"></div>
+        <div class="panel"><img src="files/wetting.png" alt="" style="--zoom: 1.2"></div>
+    </header>
+
+    <img src="files/profile.jpeg" width=130px>
 
     <h1>Shuzo Kato / 加藤 修三</h1>
     <h3>Ph.D. student</h3>
     <li>Cluster of Excellence Physics of Life (PoL), TU Dresden / Max Planck Institute of Molecular Cell Biology and Genetics</li>
     <li>shuzo.kato*tu-dresden.de</li>
+    <li>@shuzokato@bsky.social</li>
     <li><a href="https://scholar.google.com/citations?user=U0NQJg4AAAAJ">Google Scholar</a></li>
+    <li><a href="blog/">Blog</a></li>
     <h3>About</h3>
     <p>I am a PhD student in the group of Jan Brugués at Cluster of Excellence Physics of Life, TU Dresden.</p>
-    <p><i>Endless Forms Most Beautiful</i> : I wonder how form and function of life arises from collective interactions. Having trained in engineering, physics and biology, 
-        I found my passion in seeking design principles in living systems with interdisciplinary approaches.</p>
-    <p> I use soft matter physics and cell-free synthetic biology to understand the physical rules behind biological self-organization. 
+    <p><b><i>Endless Forms Most Beautiful</i></b> : I wonder how form and function of life emerge from collective interactions, and what makes these forms robust and yet adaptable. Having trained in engineering, physics and biology, 
+        I found my passion in seeking principles in biological forms using interdisciplinary approaches.</p>
+    <p> I use tools from soft matter physics and cell/synthetic biology to understand the physical rules behind biological self-organization. 
         Currently, my research focuses on energetics, dynamics and scaling of mitotic spindle using cell-free and embryo systems.
         Previously, I worked with Yusuke Maeda to investigate the interplay of phase separation and gene expression using cell-free bacterial lysate. </p>
     <p><b></b><a href=files/CV_Shuzo_Kato.pdf><b>[Full CV]</b></a>
@@ -150,7 +197,7 @@
     </ul>
 </body>
 <footer>
-    <p>Author: Shuzo Kato, Last Updated: 2026.09.26</p>
+    <p>Author: Shuzo Kato, Last Updated: 2026.11.22</p>
 </footer>
 
 </html>
