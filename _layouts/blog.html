@@ -11,10 +11,19 @@
         body {
             font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
             font-size: 19px;
-            line-height: 1.6;
+            line-height: 1.5;
             width: 80%;
             max-width: 760px;
             margin-left: 10%;
+        }
+
+        /* same size as the section headings (h3) on the homepage */
+        h2 {
+            font-size: 1.17em;
+        }
+
+        h3 {
+            font-size: 1em;
         }
 
         nav {
@@ -75,6 +84,13 @@
         footer {
             font-size: 14px;
             margin-top: 40px;
+        }
+
+        /* same as the homepage */
+        @media (max-width: 700px) {
+            h1 {
+                font-size: 28px;
+            }
         }
     </style>
     <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>

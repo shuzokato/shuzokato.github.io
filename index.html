@@ -3,13 +3,15 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
+            font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
             font-size: 19px;
+            line-height: 1.5;
             width: 80%;
             margin-left: 10%;
         }
@@ -23,10 +25,15 @@
             font-size: 14px;
         }
 
+        /* keep the Japanese name on one line */
+        .name-ja {
+            white-space: nowrap;
+        }
+
         .pub-gif {
             display: block;
             float: none;
-            max-width: 400px;
+            max-width: min(400px, 100%);
             margin-top: 8px;
             padding-left: 0;
         }
@@ -62,6 +69,10 @@
         }
 
         @media (max-width: 700px) {
+            h1 {
+                font-size: 28px;
+            }
+
             .site-header {
                 height: 150px;
             }
@@ -81,7 +92,7 @@
 
     <img src="files/profile.jpeg" width=130px>
 
-    <h1>Shuzo Kato / 加藤 修三</h1>
+    <h1>Shuzo Kato / <span class="name-ja">加藤 修三</span></h1>
     <h3>Ph.D. student</h3>
     <li>Cluster of Excellence Physics of Life (PoL), TU Dresden / Max Planck Institute of Molecular Cell Biology and Genetics</li>
     <li>shuzo.kato*tu-dresden.de</li>
