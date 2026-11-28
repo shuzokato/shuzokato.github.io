@@ -5,6 +5,7 @@ kramdown:
   hard_wrap: true # a single line break shows as a line break, as in GitHub issues
 permalink: /blog/:year/:month/:day/:title/
 timezone: Europe/Berlin
+future: true # also show posts whose date is in the future
 
 exclude:
   - README.md

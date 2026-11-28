@@ -1,17 +1,20 @@
-# Publishes every issue opened by the repository owner as a blog post.
-# Editing the issue updates the post; deleting the issue removes it.
-# Closing an issue changes nothing. Issues from anyone else are ignored.
+# Publishes the repository owner's issues that have the "publish" label as blog
+# posts. Editing a published issue updates its post. Removing the label or
+# deleting the issue removes the post. Closing an issue changes nothing.
+# Issues opened by anyone else are ignored, even with the label.
 name: Issue to blog post
 
 on:
   issues:
-    types: [opened, edited, deleted]
+    types: [opened, edited, deleted, labeled, unlabeled]
 
 permissions:
   contents: write # commit the post
   issues: read # read the latest text of the issue
   pages: write # request a site rebuild
 
+# Only the newest waiting run per issue is kept, so every run must bring the
+# post fully up to date. Don't skip runs based on which label changed.
 concurrency:
   group: issue-to-post-${{ github.event.issue.number }}
   cancel-in-progress: false
@@ -31,7 +34,7 @@ jobs:
           # The latest commit, not the one from when the issue event happened.
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: Write or delete the post
+      - name: Update the post
         env:
           ACTION: ${{ github.event.action }}
         run: |
@@ -41,10 +44,15 @@ jobs:
           else
             # Fetch the issue again in case it was edited while this run waited.
             gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > "$RUNNER_TEMP/issue.json"
-            python3 .github/scripts/issue_to_post.py write "$RUNNER_TEMP/issue.json"
+            # Every time the "publish" label was added; the first sets the date.
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE/events?per_page=100" \
+              --jq '.[] | select(.event == "labeled" and (.label.name | ascii_downcase) == "publish") | .created_at' \
+              > "$RUNNER_TEMP/labeled.txt"
+            python3 .github/scripts/issue_to_post.py sync "$RUNNER_TEMP/issue.json" "$RUNNER_TEMP/labeled.txt"
           fi
 
       - name: Commit and push
+        id: commit
         run: |
           git add -A _posts
           if git diff --cached --quiet; then
@@ -56,12 +64,17 @@ jobs:
           git commit -m "Update blog post from issue #$ISSUE"
           # Another post may have been pushed in the meantime, so retry.
           for attempt in 1 2 3; do
-            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            if git push origin "HEAD:$BRANCH"; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             git pull --rebase origin "$BRANCH"
           done
           echo "Could not push the post." >&2
           exit 1
 
-      # Pushes made by a workflow do not reliably start a Pages build.
+      # Pushes made by a workflow do not reliably start a Pages build. Builds are
+      # rate-limited, so draft edits don't request one; a manual re-run always does.
       - name: Rebuild the site
+        if: steps.commit.outputs.changed == 'true' || github.run_attempt > 1
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
