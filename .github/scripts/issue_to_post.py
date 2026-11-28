@@ -12,6 +12,9 @@ exists always keeps its URL.
 The post shows its first-published date unless the issue title starts with
 another one, such as "2026-11-20 My title". That date is left out of the post's
 title. It changes the date shown and the order of posts, but never the URL.
+
+Posts are named after the issue number, such as _posts/2026-11-28-2.md. Posts
+written by hand need a name that isn't just a number, or they could be replaced.
 """
 
 import json
@@ -32,7 +35,7 @@ def is_published(issue):
 
 
 def find_posts(issue):
-    name = re.compile(rf"\d{{4}}-\d\d-\d\d-issue-{int(issue['number'])}\.md")
+    name = re.compile(rf"\d{{4}}-\d\d-\d\d-{int(issue['number'])}\.md")
     return sorted(p for p in POSTS.glob("*.md") if name.fullmatch(p.name))
 
 
@@ -91,7 +94,7 @@ def render(issue, first):
         f"title: {title}\n"
         f"date: {date:%Y-%m-%d %H:%M:%S %z}\n"
         f"first_published: {first:%Y-%m-%d %H:%M:%S %z}\n"
-        f"permalink: /blog/{first:%Y/%m/%d}/issue-{int(issue['number'])}/\n"
+        f"permalink: /blog/{first:%Y-%m-%d}-{int(issue['number'])}/\n"
         'excerpt_separator: ""\n'
         "---\n"
         "{% raw %}\n"
@@ -118,7 +121,7 @@ def main():
         first = existing_first_published(path)
     else:
         first = first_published(Path(rest[0]).read_text(encoding="utf-8"))
-        path = POSTS / f"{first:%Y-%m-%d}-issue-{int(issue['number'])}.md"
+        path = POSTS / f"{first:%Y-%m-%d}-{int(issue['number'])}.md"
     POSTS.mkdir(exist_ok=True)
     path.write_text(render(issue, first), encoding="utf-8")
     print(f"Wrote {path}")
