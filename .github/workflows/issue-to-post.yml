@@ -1,0 +1,67 @@
+# Publishes every issue opened by the repository owner as a blog post.
+# Editing the issue updates the post; deleting the issue removes it.
+# Closing an issue changes nothing. Issues from anyone else are ignored.
+name: Issue to blog post
+
+on:
+  issues:
+    types: [opened, edited, deleted]
+
+permissions:
+  contents: write # commit the post
+  issues: read # read the latest text of the issue
+  pages: write # request a site rebuild
+
+concurrency:
+  group: issue-to-post-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The latest commit, not the one from when the issue event happened.
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Write or delete the post
+        env:
+          ACTION: ${{ github.event.action }}
+        run: |
+          if [ "$ACTION" = "deleted" ]; then
+            jq .issue "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/issue.json"
+            python3 .github/scripts/issue_to_post.py delete "$RUNNER_TEMP/issue.json"
+          else
+            # Fetch the issue again in case it was edited while this run waited.
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" > "$RUNNER_TEMP/issue.json"
+            python3 .github/scripts/issue_to_post.py write "$RUNNER_TEMP/issue.json"
+          fi
+
+      - name: Commit and push
+        run: |
+          git add -A _posts
+          if git diff --cached --quiet; then
+            echo "The post has not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update blog post from issue #$ISSUE"
+          # Another post may have been pushed in the meantime, so retry.
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            git pull --rebase origin "$BRANCH"
+          done
+          echo "Could not push the post." >&2
+          exit 1
+
+      # Pushes made by a workflow do not reliably start a Pages build.
+      - name: Rebuild the site
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -1,6 +1,8 @@
 title: Shuzo Kato
 url: https://shuzokato.github.io
 markdown: kramdown
+kramdown:
+  hard_wrap: true # a single line break shows as a line break, as in GitHub issues
 permalink: /blog/:year/:month/:day/:title/
 timezone: Europe/Berlin
 
