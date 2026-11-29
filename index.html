@@ -10,19 +10,24 @@
     <style>
         body {
             font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
-            font-size: 19px;
-            line-height: 1.5;
+            font-size: 18px;
+            line-height: 1.4;
             width: 80%;
             margin-left: 10%;
         }
 
         p {
-            margin: 0.8em 0;
+            margin: 0.4em 0;
         }
 
-        /* keep headings close to the text below them */
+        /* the space above headings is set by h3 below, not by the list before them */
+        body > ul, body > ol {
+            margin-bottom: 0;
+        }
+
         h3 {
-            margin-bottom: 0.4em;
+            margin-top: 0.4em; /* space above section headings */
+            margin-bottom: 0.2em;  
         }
 
         h3 + * {
@@ -36,6 +41,7 @@
 
         footer {
             font-size: 14px;
+            margin-top: 18px;
         }
 
         /* keep the Japanese name on one line */
