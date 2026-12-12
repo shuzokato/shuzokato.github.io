@@ -2,6 +2,7 @@
 # posts. Editing a published issue updates its post. Removing the label or
 # deleting the issue removes the post. Closing an issue changes nothing.
 # Issues opened by anyone else are ignored, even with the label.
+# Issues that also have the "journal" label go to the Journal Club page instead.
 name: Issue to blog post
 
 on:
@@ -54,14 +55,15 @@ jobs:
       - name: Commit and push
         id: commit
         run: |
-          git add -A _posts
+          mkdir -p _posts _journal # git add fails on a missing folder
+          git add -A _posts _journal
           if git diff --cached --quiet; then
             echo "The post has not changed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update blog post from issue #$ISSUE"
+          git commit -m "Update post from issue #$ISSUE"
           # Another post may have been pushed in the meantime, so retry.
           for attempt in 1 2 3; do
             if git push origin "HEAD:$BRANCH"; then

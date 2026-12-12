@@ -10,3 +10,9 @@ future: true # also show posts whose date is in the future
 exclude:
   - README.md
   - .DS_Store
+
+# Journal club / popular summaries of biophysics papers, kept apart from the blog.
+# Written by .github/scripts/issue_to_post.py from issues labeled "journal".
+collections:
+  journal:
+    output: true

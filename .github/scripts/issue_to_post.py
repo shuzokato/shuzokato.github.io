@@ -15,6 +15,10 @@ title. It changes the date shown and the order of posts, but never the URL.
 
 Posts are named after the issue number, such as _posts/2026-11-28-2.md. Posts
 written by hand need a name that isn't just a number, or they could be replaced.
+
+An issue that also has the "journal" label goes to the Journal Club page
+instead of the blog: it is written to _journal/ with a /journal-club/ URL.
+Adding or removing that label later moves the post (its URL changes too).
 """
 
 import json
@@ -26,17 +30,27 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 LABEL = "publish"
+JOURNAL_LABEL = "journal"
 POSTS = Path("_posts")
+JOURNAL = Path("_journal")  # the "journal" collection in _config.yml
 TIMEZONE = ZoneInfo("Europe/Berlin")  # keep in sync with _config.yml
 
 
+def has_label(issue, wanted):
+    return any(label["name"].lower() == wanted for label in issue["labels"])
+
+
 def is_published(issue):
-    return any(label["name"].lower() == LABEL for label in issue["labels"])
+    return has_label(issue, LABEL)
 
 
 def find_posts(issue):
+    """The issue's post in either the blog or the journal club, if any."""
     name = re.compile(rf"\d{{4}}-\d\d-\d\d-{int(issue['number'])}\.md")
-    return sorted(p for p in POSTS.glob("*.md") if name.fullmatch(p.name))
+    return sorted(
+        p for folder in (POSTS, JOURNAL) for p in folder.glob("*.md")
+        if name.fullmatch(p.name)
+    )
 
 
 def existing_first_published(path):
@@ -79,7 +93,7 @@ def split_custom_date(title, first):
     return date, rest or title
 
 
-def render(issue, first):
+def render(issue, first, url_prefix):
     # split() also treats the full-width space from Japanese keyboards as a space.
     date, title = split_custom_date(" ".join(issue["title"].split()), first)
     title = json.dumps(title, ensure_ascii=False)
@@ -94,7 +108,7 @@ def render(issue, first):
         f"title: {title}\n"
         f"date: {date:%Y-%m-%d %H:%M:%S %z}\n"
         f"first_published: {first:%Y-%m-%d %H:%M:%S %z}\n"
-        f"permalink: /blog/{first:%Y-%m-%d}-{int(issue['number'])}/\n"
+        f"permalink: /{url_prefix}/{first:%Y-%m-%d}-{int(issue['number'])}/\n"
         'excerpt_separator: ""\n'
         "---\n"
         "{% raw %}\n"
@@ -116,14 +130,23 @@ def main():
             print(f"Removed {path}")
         return
 
+    if has_label(issue, JOURNAL_LABEL):
+        folder, url_prefix = JOURNAL, "journal-club"
+    else:
+        folder, url_prefix = POSTS, "blog"
+
     if posts:
-        path = posts[0]
-        first = existing_first_published(path)
+        first = existing_first_published(posts[0])
     else:
         first = first_published(Path(rest[0]).read_text(encoding="utf-8"))
-        path = POSTS / f"{first:%Y-%m-%d}-{int(issue['number'])}.md"
-    POSTS.mkdir(exist_ok=True)
-    path.write_text(render(issue, first), encoding="utf-8")
+    path = folder / f"{first:%Y-%m-%d}-{int(issue['number'])}.md"
+    # If the "journal" label was added or removed, drop the post from the other place.
+    for old in posts:
+        if old != path:
+            old.unlink()
+            print(f"Removed {old}")
+    folder.mkdir(exist_ok=True)
+    path.write_text(render(issue, first, url_prefix), encoding="utf-8")
     print(f"Wrote {path}")
 
 

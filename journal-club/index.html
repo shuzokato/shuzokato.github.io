@@ -1,0 +1,26 @@
+---
+layout: blog
+title: Journal Club
+---
+<h1>Journal Club</h1>
+<p>Summaries of biophysics papers I have read, for scientists and curious readers alike.</p>
+
+{% assign entries = site.journal | sort: "date" | reverse %}
+{% if entries.size > 0 %}
+<h2>Entries</h2>
+<ul class="entry-list">
+    {% for post in entries %}
+    <li><span class="post-date">{{ post.date | date: "%Y.%m.%d" }}</span> <a href="{{ post.url }}">{{ post.title }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% for post in entries limit:10 %}
+<article class="post">
+    <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+    <p class="post-date">{{ post.date | date: "%Y.%m.%d" }}</p>
+    {{ post.content }}
+</article>
+{% else %}
+<p>No entries yet.</p>
+{% endfor %}
